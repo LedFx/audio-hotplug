@@ -1,5 +1,11 @@
 # The app token creates release PRs and tags; publishing uses the pypi environment.
+# - dangerous-triggers/runner-retry.yml: workflow_run that checks out nothing
+#   and sends only run and job ids to the API; it re-runs CI jobs no hosted
+#   runner picked up.
 rules:
+  dangerous-triggers:
+    ignore:
+      - runner-retry.yml
   secrets-outside-env:
     ignore:
       - release-please.yml
