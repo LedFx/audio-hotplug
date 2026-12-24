@@ -112,12 +112,35 @@ logger = logging.getLogger("my_app.audio")
 monitor = create_monitor(logger=logger)
 ```
 
+### Hear What a Mac Plays
+
+Windows and Linux list the sound of the computer among the inputs (WASAPI loopback,
+PulseAudio monitors). macOS does not, but from macOS 14.2 this library can add such an
+input, without a driver or root:
+
+```python
+from audio_hotplug import add_loopback
+
+add_loopback("System Audio [Loopback]")  # before PortAudio starts
+import sounddevice
+
+print(sounddevice.query_devices())
+```
+
+macOS asks the user for permission when the input is first opened, and opening it waits
+for the answer. The app needs an `NSAudioCaptureUsageDescription` in its `Info.plist`.
+Without one, as in most terminals, or if the user says no, the input is silent, without
+an error. In a terminal, add the terminal app under "System Audio Recording Only" in the
+Privacy & Security settings instead.
+
 ## How It Works
 
 The library monitors OS-level audio device notifications:
 
 - **Windows**: Uses Core Audio API (`IMMNotificationClient`) via `pycaw`
-- **macOS**: Uses CoreAudio property listeners via `pyobjc-framework-CoreAudio`
+- **macOS**: Uses CoreAudio property listeners via `pyobjc-framework-CoreAudio`, and a
+  [process tap](https://developer.apple.com/documentation/coreaudio/capturing-system-audio-with-core-audio-taps)
+  for `add_loopback()`
 - **Linux**: Uses `udev` subsystem monitoring via `pyudev`
 
 When devices are added, removed, or change state, the library:
@@ -140,6 +163,18 @@ Creates a platform-specific audio device monitor.
 
 **Returns:**
 - `AudioDeviceMonitor` instance or `None` if platform unsupported
+
+### `add_loopback()`
+
+Adds an audio input with one channel that hears everything the Mac plays. Only this
+process sees it, and it goes when the process ends.
+
+**Parameters:**
+- `name`: `str` - What to call the input
+- `logger` (optional): `logging.Logger` - Custom logger instance
+
+**Returns:**
+- Whether there is such an input now: `False` on other systems and before macOS 14.2
 
 ### `AudioDeviceMonitor`
 
