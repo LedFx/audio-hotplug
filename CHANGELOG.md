@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/LedFx/audio-hotplug/compare/v0.2.1...v0.3.0) (2026-12-24)
+
+
+### Features
+
+* add an input that hears what a Mac plays ([#48](https://github.com/LedFx/audio-hotplug/issues/48)) ([d8820e9](https://github.com/LedFx/audio-hotplug/commit/d8820e9e10e028e378c5c560df125a04fca2d387))
+
 ## [0.2.1](https://github.com/LedFx/audio-hotplug/compare/v0.2.0...v0.2.1) (2026-12-16)
 
 

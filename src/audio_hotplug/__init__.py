@@ -10,5 +10,5 @@ from ._base import AudioDeviceMonitor
 from .loopback import add_loopback
 from .monitor import create_monitor
 
-__version__ = "0.2.1"  # x-release-please-version
+__version__ = "0.3.0"  # x-release-please-version
 __all__ = ["add_loopback", "create_monitor", "AudioDeviceMonitor"]
