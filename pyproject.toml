@@ -1,6 +1,6 @@
 [project]
 name = "audio-hotplug"
-version = "0.3.0"
+version = "0.4.0"
 description = "Cross-platform audio device hotplug detection with debouncing"
 readme = "README.md"
 authors = [

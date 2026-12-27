@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0](https://github.com/LedFx/audio-hotplug/compare/v0.3.0...v0.4.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* require Python 3.11 or newer ([#50](https://github.com/LedFx/audio-hotplug/issues/50))
+
+### Features
+
+* require Python 3.11 or newer ([#50](https://github.com/LedFx/audio-hotplug/issues/50)) ([8f17d44](https://github.com/LedFx/audio-hotplug/commit/8f17d44cd51bd69b362c5834fa73a754a3d81885))
+
 ## [0.3.0](https://github.com/LedFx/audio-hotplug/compare/v0.2.1...v0.3.0) (2026-12-24)
 
 
