@@ -306,7 +306,7 @@ Python 3.11–3.15 (including the current 3.15 prerelease). Native audio hardwar
 notifications still need manual platform testing; the automated suite covers
 callback scheduling, debouncing, and monitor construction.
 
-[Development](#development) has the commands for tests and checks.
+The commands for tests and checks are under Development, above.
 Pyrefly uses its strict preset, checks Python 3.11 compatibility and every
 platform backend, and rejects explicit `Any` and missing return annotations.
 The focused stubs in `typings/` describe only the native APIs used here; keep
