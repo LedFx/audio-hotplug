@@ -58,7 +58,7 @@ jobs:
     # One runner per system, the Pythons one after another: a test run takes
     # seconds, waiting for a runner takes minutes.
     name: Test (${{ matrix.os }})
-    needs: [lint, plan]
+    needs: [plan]
     if: needs.plan.outputs.version_only != 'true'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
@@ -96,7 +96,7 @@ jobs:
             exit 1
           fi
   build:
-    needs: [lint, plan]
+    needs: [plan]
     if: needs.plan.outputs.version_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
