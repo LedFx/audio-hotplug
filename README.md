@@ -278,14 +278,14 @@ Extracted from [LedFx](https://github.com/LedFx/LedFx) to provide a reusable, fo
 
 ## Development and releases
 
-Python 3.10 and newer is supported. CI tests Linux, Windows, and macOS on
-Python 3.10–3.15 (including the current 3.15 prerelease). Native audio hardware
+Python 3.11 and newer is supported. CI tests Linux, Windows, and macOS on
+Python 3.11–3.15 (including the current 3.15 prerelease). Native audio hardware
 notifications still need manual platform testing; the automated suite covers
 callback scheduling, debouncing, and monitor construction.
 
 Run `uv sync --locked`, `uv run pytest`, `uv run pyrefly check`, and
 `uvx prek run --all-files`.
-Pyrefly uses its strict preset, checks Python 3.10 compatibility and every
+Pyrefly uses its strict preset, checks Python 3.11 compatibility and every
 platform backend, and rejects explicit `Any` and missing return annotations.
 The focused stubs in `typings/` describe only the native APIs used here; keep
 them aligned with upstream signatures when updating native dependencies. They

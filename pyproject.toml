@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [
     { name = "LedFx Developers", email = "developers@ledfx.app" }
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 keywords = ["audio", "device", "hotplug", "monitoring", "udev", "coreaudio"]
@@ -15,7 +15,6 @@ classifiers = [
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -75,7 +74,7 @@ asyncio_mode = "auto"
 
 [tool.ruff]
 line-length = 88
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP"]
@@ -91,7 +90,7 @@ ignore = ["E501"]  # Line length handled by Ruff formatting
 preset = "strict"
 project-includes = ["src/**/*.py", "typings/**/*.pyi"]
 search-path = ["src", "typings"]
-python-version = "3.10"
+python-version = "3.11"
 python-platform = "all"
 infer-with-first-use = false
 
