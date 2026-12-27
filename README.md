@@ -302,7 +302,7 @@ Extracted from [LedFx](https://github.com/LedFx/LedFx) to provide a reusable, fo
 ## Development and releases
 
 Python 3.11 and newer is supported. CI tests Linux, Windows, and macOS on
-Python 3.11–3.15 (including the current 3.15 prerelease). Native audio hardware
+Python 3.11–3.15. Native audio hardware
 notifications still need manual platform testing; the automated suite covers
 callback scheduling, debouncing, and monitor construction.
 
@@ -318,7 +318,8 @@ Development tools live in dependency groups: `dev` includes `test` and `typing`;
 job needs. The platform extras remain available as compatibility aliases,
 with OS markers preventing installation of another OS's native packages.
 
-The same lint and strict type checks run before CI tests and distribution builds. Renovate uses
+In CI the same lint and strict type checks run beside the tests and the build;
+"CI passed" and every release need them. Renovate uses
 the shared LedFx configuration and also keeps the tools in `mise.toml` current. The checks
 that LedFx repositories share come from a commit of
 [LedFx/.github](https://github.com/LedFx/.github), named in `hk.pkl` and `autofix.yml`.

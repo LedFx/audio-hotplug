@@ -55,18 +55,17 @@ jobs:
       - run: mise lock --check --platform linux-x64,linux-arm64,macos-arm64,macos-x64,windows-x64
       - run: mise run check
   test:
-    name: Test (${{ matrix.os }}, Python ${{ matrix.python }})
-    needs: [lint, plan]
+    # One runner per system, the Pythons one after another: a test run takes
+    # seconds, waiting for a runner takes minutes.
+    name: Test (${{ matrix.os }})
+    needs: [plan]
     if: needs.plan.outputs.version_only != 'true'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
-    env:
-      UV_PYTHON: ${{ matrix.python }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python: ['3.11', '3.12', '3.13', '3.14', '3.15']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -76,12 +75,28 @@ jobs:
           version: 2026.12.7
           install_args: uv
           cache: false
-      - name: Install locked dependencies
-        run: uv sync --locked --no-default-groups --group test
-      - name: Test
-        run: uv run --no-sync pytest -v --cov=audio_hotplug --cov-report=term
+      - name: Test on each Python
+        shell: bash
+        env:
+          PYTHONS: '3.11 3.12 3.13 3.14 3.15'
+        run: |
+          failed=''
+          for python in $PYTHONS; do
+            echo "::group::Python $python"
+            export UV_PROJECT_ENVIRONMENT=".venv-$python"
+            if ! { uv sync --locked --python "$python" --no-default-groups --group test &&
+                   uv run --no-sync pytest -v --cov=audio_hotplug --cov-report=term; }; then
+              failed="$failed $python"
+              echo "::error title=Python $python::Failed on Python $python ($RUNNER_OS)"
+            fi
+            echo '::endgroup::'
+          done
+          if [ -n "$failed" ]; then
+            echo "Failed on Python:$failed"
+            exit 1
+          fi
   build:
-    needs: [lint, plan]
+    needs: [plan]
     if: needs.plan.outputs.version_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
