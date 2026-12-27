@@ -216,7 +216,7 @@ Platform-specific dependencies are only installed on the relevant OS using packa
 
 ## Development
 
-This project uses `uv` for development:
+With [uv](https://docs.astral.sh/uv/) alone:
 
 ```bash
 # Clone the repository
@@ -229,6 +229,10 @@ uv sync --locked
 # Run strict type checking for all platform modules
 uv run pyrefly check
 
+# Lint and format
+uv run ruff check --fix
+uv run ruff format
+
 # Run tests
 uv run pytest
 
@@ -238,6 +242,25 @@ uv run python examples/monitor_print.py
 # Build package
 uv build
 ```
+
+CI runs the other checks (actionlint, zizmor, ...), and autofix.ci commits what
+it can repair to your pull request.
+
+To run all of them yourself, install [mise](https://mise.jdx.dev). It provides
+uv and the other tools, in the versions that CI uses:
+
+```bash
+mise install
+mise run setup                  # the same uv sync as above
+mise run check                  # ruff, pyrefly, actionlint, zizmor, ...
+mise run fix                    # repairs what can be repaired
+mise run test                   # the same pytest as above
+mise exec -- hk install --mise  # optional: git checks each commit
+```
+
+The checks run in [hk](https://hk.jdx.dev), which has no build for Intel Macs.
+There, `check` and `fix` don't work: use the uv commands, and leave the other
+checks to CI.
 
 ## Testing
 
@@ -283,8 +306,7 @@ Python 3.11–3.15 (including the current 3.15 prerelease). Native audio hardwar
 notifications still need manual platform testing; the automated suite covers
 callback scheduling, debouncing, and monitor construction.
 
-Run `uv sync --locked`, `uv run pytest`, `uv run pyrefly check`, and
-`uvx prek run --all-files`.
+The commands for tests and checks are under Development, above.
 Pyrefly uses its strict preset, checks Python 3.11 compatibility and every
 platform backend, and rejects explicit `Any` and missing return annotations.
 The focused stubs in `typings/` describe only the native APIs used here; keep
@@ -297,7 +319,10 @@ job needs. The platform extras remain available as compatibility aliases,
 with OS markers preventing installation of another OS's native packages.
 
 The same lint and strict type checks run before CI tests and distribution builds. Renovate uses
-the shared LedFx configuration, and autofix.ci applies supported lint fixes.
+the shared LedFx configuration and also keeps the tools in `mise.toml` current. The checks
+that LedFx repositories share come from a commit of
+[LedFx/.github](https://github.com/LedFx/.github), named in `hk.pkl` and `autofix.yml`.
+autofix.ci applies supported lint fixes.
 Use a Conventional Commit PR title so release-please can generate the changelog.
 
 Releases use the LedFx automation app (`AUTOMATION_APP_CLIENT_ID` and

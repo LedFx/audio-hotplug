@@ -1,0 +1,15 @@
+amends "hk:/git/github.com/LedFx/.github@40b4482e7427546a9646de5610f90c3120373cf9/hk/base.pkl"
+
+steps {
+  // Also the code blocks in Markdown.
+  ["ruff-format"] {
+    types = List("python", "markdown")
+  }
+  // Strict, for every platform backend at once (pyproject.toml). The whole project,
+  // whatever changed.
+  ["pyrefly"] {
+    check = new Command {
+      argv = List("uv", "run", "--locked", "--only-group", "typing", "pyrefly", "check")
+    }
+  }
+}
