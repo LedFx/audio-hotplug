@@ -5,7 +5,7 @@
 - [x] GitHub account with LedFx organization access
 - [x] PyPI account (create at https://pypi.org/account/register/)
 - [x] Git installed
-- [x] Python 3.10+ installed
+- [x] Python 3.11+ installed
 
 ## Quick Steps
 
