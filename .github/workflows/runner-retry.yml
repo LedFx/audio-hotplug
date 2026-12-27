@@ -13,7 +13,7 @@
 #
 # workflow_run, so the default-branch version of this file runs. It checks
 # out nothing and sends only run and job ids to the API. workflow_dispatch
-# retries a given run by hand, under the same rule.
+# retries a given run by hand, under the same rule but as often as you like.
 
 name: Runner retry
 
