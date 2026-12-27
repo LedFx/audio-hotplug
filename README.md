@@ -343,11 +343,9 @@ latest promotion; an abandoned newer draft can delay latest without preventing
 immutable version publication. Snapshots and provenance bundles are retained;
 see the shared recovery guide before rerunning failed jobs.
 
-The PyPI Trusted Publisher is not configured yet; this migration can pass PR CI,
-but actual package publication remains blocked until an administrator configures it.
-Configure PyPI Trusted Publishing for
-owner `LedFx`, repository `audio-hotplug`, workflow `publish.yml`, and environment
-`pypi`. Keep the GitHub `pypi` environment approval rules in place. The previous
-API-token publishing path is replaced by OIDC; a manual workflow run validates
-CI without publishing. Set the branch's required check to `CI passed` (and
-`Conventional PR title`) instead of the retired individual workflows.
+PyPI takes uploads through Trusted Publishing, without an API token. Its publisher
+is owner `LedFx`, repository `audio-hotplug`, workflow `publish.yml` and
+environment `pypi`: renaming one of them stops releases until PyPI has the new
+name too. Keep the approval rules of the GitHub environment `pypi`. A manual
+workflow run validates CI without publishing. The branch's required checks are
+`CI passed` and `Conventional PR title`.
