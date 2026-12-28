@@ -2,6 +2,9 @@ name: PR title
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
+  # An entry of main's merge queue: here the subjects of the commits that would
+  # go to main are checked, one for each PR.
+  merge_group:
 permissions: {}
 jobs:
   check:
@@ -12,10 +15,21 @@ jobs:
       - name: Validate Conventional Commit title
         env:
           TITLE: ${{ github.event.pull_request.title }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD: ${{ github.event.merge_group.head_sha }}
         run: |
-          python3 - <<'PYTHON'
+          titles=$TITLE
+          if [ "$GITHUB_EVENT_NAME" = merge_group ]; then
+            # From main, not merge_group.base_sha: that is the entry ahead in
+            # the queue, and a green entry takes those ahead into main with it,
+            # also a failed one.
+            titles=$(gh api "repos/$REPO/compare/main...$HEAD" --jq '.commits[].commit.message | split("\n")[0]')
+          fi
+          TITLES="$titles" python3 - <<'PYTHON'
           import os, re, sys
-          if not re.fullmatch(r"(?:feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(?:\([^\r\n]+\))?!?: [^\r\n]+", os.environ["TITLE"]):
-              print("::error::Use a Conventional Commit title, for example fix: handle audio device changes")
-              sys.exit(1)
+          for title in os.environ["TITLES"].split("\n"):
+              if not re.fullmatch(r"(?:feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(?:\([^\r\n]+\))?!?: [^\r\n]+", title):
+                  print("::error::Use a Conventional Commit title, for example fix: handle audio device changes")
+                  sys.exit(1)
           PYTHON

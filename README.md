@@ -306,6 +306,11 @@ Python 3.11–3.15. Native audio hardware
 notifications still need manual platform testing; the automated suite covers
 callback scheduling, debouncing, and monitor construction.
 
+With a merge queue on `main`, a PR's own checks stay the full test. The queue
+runs less: lint, the tests on Linux and Windows and the build. The push to
+`main` of a commit the queue tested runs what the queue left out, the macOS
+tests, and nothing else. So a failure there shows on `main`, after the merge.
+
 The commands for tests and checks are under Development, above.
 Pyrefly uses its strict preset, checks Python 3.11 compatibility and every
 platform backend, and rejects explicit `Any` and missing return annotations.
@@ -328,6 +333,10 @@ Use a Conventional Commit PR title so release-please can generate the changelog.
 
 Releases use the LedFx automation app (`AUTOMATION_APP_CLIENT_ID` and
 `AUTOMATION_APP_PRIVATE_KEY` organisation secrets, accessible to this repository).
+With the
+[merge queue](https://github.com/LedFx/.github/blob/main/docs/merge-queue.md),
+add the release-please PR when the queue is empty: what is queued ahead of it
+would be in the release but not in its notes.
 Merging the release-please PR updates package and lockfile versions and creates
 a version tag plus draft GitHub release. Tag CI checks version consistency,
 runs the full test matrix, and builds the distributions before publishing to
@@ -348,4 +357,8 @@ is owner `LedFx`, repository `audio-hotplug`, workflow `publish.yml` and
 environment `pypi`: renaming one of them stops releases until PyPI has the new
 name too. Keep the approval rules of the GitHub environment `pypi`. A manual
 workflow run validates CI without publishing. The branch's required checks are
-`CI passed` and `Conventional PR title`.
+`CI passed` and `Conventional PR title`. With the
+[merge queue](https://github.com/LedFx/.github/blob/main/docs/merge-queue.md)
+on `main`, a green PR is added to the queue (**Merge when ready**) and merges
+once both required checks pass there too. The queue has no macOS job, so it
+doesn't wait for those runners.
