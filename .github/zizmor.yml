@@ -1,8 +1,16 @@
-# The app token creates release PRs and tags; publishing uses the pypi environment.
+# Any finding fails the check (`mise run check`). An exception is one rule for one
+# file, with its reason:
+# - secrets-outside-env/release-please.yml: the app token creates release PRs and
+#   tags; publishing uses the pypi environment.
 # - dangerous-triggers/runner-retry.yml: workflow_run that checks out nothing
 #   and sends only run and job ids to the API; it re-runs CI jobs no hosted
 #   runner picked up.
+# - ref-version-mismatch/autofix.yml: it names a commit of LedFx/.github's main,
+#   which moves on.
 rules:
+  ref-version-mismatch:
+    ignore:
+      - autofix.yml
   dangerous-triggers:
     ignore:
       - runner-retry.yml
