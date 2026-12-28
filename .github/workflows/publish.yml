@@ -2,6 +2,7 @@
 name: CI
 on:
   pull_request:
+  merge_group: # an entry of main's merge queue
   push:
     branches: [main, develop]
     tags: ['v*']
@@ -11,20 +12,61 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # Each push to main has a group of its own: a newer run replaces a waiting
+  # one, and after the merge queue it would not run that one's jobs.
+  group: >-
+    ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'push' &&
+    github.ref == 'refs/heads/main' && github.sha || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  # Which jobs run. The merge queue has no macOS tests: the push to main of a
+  # commit it tested runs those and nothing else. Every other run runs all.
   plan:
     name: Plan
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      actions: read # the merge queue's run on a commit pushed to main
+    outputs:
+      # One for each job, under the job's own name.
+      lint: ${{ steps.plan.outputs.lint }}
+      test: ${{ steps.plan.outputs.test }}
+      build: ${{ steps.plan.outputs.build }}
+      systems: ${{ steps.plan.outputs.systems }} # test
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - name: Decide what runs
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+        run: |
+          lint=true build=true
+          systems='["ubuntu-latest", "windows-latest", "macos-latest"]'
+          if [[ "$EVENT" == merge_group ]]; then
+            systems='["ubuntu-latest", "windows-latest"]'
+          elif [[ "$EVENT" == push && "$REF" == refs/heads/main ]]; then
+            # The queue's run on this very commit. Its "CI passed", not the
+            # run's conclusion: the queue merges as soon as that check is green.
+            queue_run=$(gh api -X GET "repos/$REPO/actions/workflows/publish.yml/runs" -f head_sha="$SHA" -f event=merge_group \
+              --jq '.workflow_runs[0].id // empty') || queue_run=
+            if [ -n "$queue_run" ] && passed=$(gh api --paginate "repos/$REPO/actions/runs/$queue_run/jobs" \
+                  --jq '.jobs[] | select(.name == "CI passed" and .conclusion == "success") | .id') && [ -n "$passed" ]; then
+              echo "::notice::The merge queue tested this commit in run $queue_run"
+              lint=false build=false
+              systems='["macos-latest"]'
+            fi
+          fi
+          jobs=("lint=$lint" "test=true" "build=$build")
+          printf '%s\n' "${jobs[@]}" "systems=$systems" >> "$GITHUB_OUTPUT"
+          echo "### Plan: ${jobs[*]} systems=$systems" >> "$GITHUB_STEP_SUMMARY"
 
   lint:
     name: Lint
+    needs: [plan]
+    if: needs.plan.outputs.lint == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -47,12 +89,13 @@ jobs:
     # seconds, waiting for a runner takes minutes.
     name: Test (${{ matrix.os }})
     needs: [plan]
+    if: needs.plan.outputs.test == 'true'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: ${{ fromJSON(needs.plan.outputs.systems) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -84,6 +127,7 @@ jobs:
           fi
   build:
     needs: [plan]
+    if: needs.plan.outputs.build == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -123,22 +167,33 @@ jobs:
           name: python-package-distributions
           path: dist/
           if-no-files-found: error
+  # The one check branch protection requires. Every gating job belongs in needs
+  # and has a plan output of its own name; this check's name must never change.
+  # It compares each job with the plan: only one the plan left out may be
+  # skipped.
   ci-passed:
     name: CI passed
     needs: [plan, lint, test, build]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions: {}
     steps:
-      - name: Require every job to succeed
+      - name: Fail unless every planned job succeeded
         env:
-          RESULTS: ${{ toJSON(needs) }}
+          NEEDS: ${{ toJSON(needs) }}
         run: |
-          python3 - <<'PY'
-          import json, os
-          results = json.loads(os.environ['RESULTS'])
-          assert all(v['result'] == 'success' for v in results.values()), results
-          PY
+          report=$(jq -r '
+            .plan.outputs as $plan
+            | to_entries[]
+            | (if $plan[.key] == "false" then "skipped" else "success" end) as $want
+            | "\(if .value.result == $want then "ok" else "BAD" end) \(.key): \(.value.result), expected \($want)"
+          ' <<< "$NEEDS")
+          echo "$report"
+          if grep -q '^BAD' <<< "$report"; then
+            echo "::error::A job this run planned did not succeed."
+            exit 1
+          fi
   publish-release:
     name: Publish verified package release
     needs: [ci-passed]
