@@ -18,24 +18,10 @@ jobs:
     name: Plan
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    outputs:
-      version_only: ${{ steps.version_scope.outputs.version-only }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # version-scope diffs PRs against origin/main: merge refs carry no
-          # parents without full history.
-          fetch-depth: 0
-      - id: version_scope
-        uses: LedFx/release-ci/actions/version-scope@f95668c5d2394bf64c8084575a1596527c96ac23 # v0.4.4
-        with:
-          package-name: audio-hotplug
-          versioned-manifests: |
-            pyproject.toml
-            uv.lock
-          simple-version-files: |
-            src/audio_hotplug/__init__.py
 
   lint:
     name: Lint
@@ -61,7 +47,6 @@ jobs:
     # seconds, waiting for a runner takes minutes.
     name: Test (${{ matrix.os }})
     needs: [plan]
-    if: needs.plan.outputs.version_only != 'true'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
@@ -99,7 +84,6 @@ jobs:
           fi
   build:
     needs: [plan]
-    if: needs.plan.outputs.version_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -146,19 +130,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      # Version-only release bumps legitimately skip test/build; lint always runs.
-      - name: Require lint even for metadata-only changes
-        if: needs.lint.result != 'success'
-        run: exit 1
-      - name: Require native coverage unless the diff is release metadata
-        if: needs.plan.outputs.version_only != 'true'
+      - name: Require every job to succeed
         env:
           RESULTS: ${{ toJSON(needs) }}
         run: |
           python3 - <<'PY'
           import json, os
           results = json.loads(os.environ['RESULTS'])
-          assert all(v['result'] == 'success' for k, v in results.items() if k != 'plan'), results
+          assert all(v['result'] == 'success' for v in results.values()), results
           PY
   publish-release:
     name: Publish verified package release
